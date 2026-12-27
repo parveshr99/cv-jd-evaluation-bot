@@ -1,48 +1,39 @@
-# CV–JD Evaluation Bot
+# CV–JD Evidence Checker
 
-A first-pass CV screening assistant built with structured ChatGPT/Claude prompts. It evaluates a CV strictly against a job description and produces a consistent, evidence-backed shortlist recommendation — **a human makes every final decision**.
+A small, local, dependency-free tool for job applicants to audit proposed CV evidence against job-description requirements. Created and maintained by Parvesh Raj, a PMO practitioner. The original project documented a prompt-based evaluation approach; this version adds an executable, deterministic citation checker for applicants reviewing their own materials.
 
-## The problem
+## Why use it?
 
-First-pass CV screening is slow, and two reviewers rarely judge the same CV the same way. Hours disappear before anyone talks to a candidate, and inconsistent screening quietly filters out good profiles.
+A language model can invent a plausible-looking quote. This tool checks whether an explicitly supplied quote actually appears in your CV text, without sending data to a model, uploading your documents, guessing skills, rating applicants, or making employment decisions.
 
-## How it works
+## Quick start
 
-1. Paste the [master prompt](prompt-and-rubric.md) into ChatGPT or Claude.
-2. Replace `[JOB DESCRIPTION]` and `[CV TEXT]` with the actual texts (strip candidate names/contact details first if your policy requires it).
-3. The model returns a structured evaluation:
-   - Must-have and nice-to-have requirements: Met / Partially met / Not evidenced, each with a quoted evidence line
-   - Experience fit and domain/tools fit, with evidence
-   - Gaps, risks, and claims to verify in interview
-   - Five targeted interview probes
-   - Area scores (0–5) and an overall match percentage, ending with a Shortlist / Hold / Reject recommendation *for human review*
-4. Verify every evidence quote against the CV, then record your own decision.
+Requires Python 3.10 or later. No package installation, API key, or internet is needed after downloading the repository.
 
-## Scoring rubric
+```sh
+python evidence_check.py --cv examples/cv.txt --claims examples/claims.json
+```
 
-| Area | Weight | What earns a high score |
-| --- | --- | --- |
-| Must-haves | 40% | All met with direct evidence |
-| Experience fit | 25% | Years **and** scope (ownership, team size) match |
-| Domain & tools | 20% | Direct domain match; adjacent domain with transferable tools scores mid |
-| Evidence quality | 15% | Quantified achievements over generic duty lists |
+The fictional example produces two `quote_found`, one `quote_not_found` and one `no_quote`. Exit code **1** is expected for that example. Code **0** means all supplied quotes were found; **2** means bad input.
 
-## Guardrails
+To use your own materials, save your own CV as UTF-8 plain text, create a JSON file with objects containing `requirement` and `quote`, and pass those file paths. Use the [prompt](prompt-and-rubric.md) to prepare the JSON manually or with an approved tool. Keep personal files outside this repository.
 
-- **Human decides.** The bot shortlists and explains; it never rejects finally on its own.
-- **JD-stated criteria only.** Nothing about a candidate's personal characteristics is considered or inferred.
-- **Missing = "Not evidenced."** The prompt forbids assuming information that isn't in the CV.
-- **Verify quotes.** Models can misquote — check evidence lines before acting.
-- **Consistency.** Same prompt and rubric for every CV against a given JD; log scores so decisions are auditable.
-- **Privacy.** Never paste candidate data into tools your organization hasn't approved.
+The checker ignores letter case and whitespace differences, matches literal text rather than regular expressions, and does not emit CV contents or proposed quotations. Each file is capped at 1 MB and each list at 100 entries. It reads only the two paths you supply; no network calls or background processes.
 
-## Files
+**Limitations:** a quote's presence does not prove that an accomplishment is true or that a requirement is met. A missing quote may reflect formatting or paraphrasing. Review all evidence yourself. This project is not an ATS, not an applicant screening/ranking system, and not intended for automated hiring decisions.
 
-- [prompt-and-rubric.md](prompt-and-rubric.md) — the master prompt and full rubric
-- [examples/sample-evaluation.md](examples/sample-evaluation.md) — a worked example with a fictional CV/JD pair
+## Tests
 
-## Why I built it
+```sh
+python -m unittest discover -s tests -v
+```
 
-I work in PMO and project delivery, where profile screening for project staffing is a recurring bottleneck. The win isn't just speed — it's consistency: two reviewers, same rubric, same result. This repo shares the generic version of the prompt logic, with no client or candidate data.
+See [sample walkthrough](examples/sample-evaluation.md), [contributing](CONTRIBUTING.md) and [security/privacy](SECURITY.md).
 
-*Part of my [PMO Automation Diary](https://github.com/parveshr99/pmo-automation-diary) — practical AI automation for project-management work.*
+## Project status
+
+Early-stage, independently maintained. Feedback, reproducible bug reports and useful contributions are welcome. No claims of external adoption, certification or production readiness.
+
+## License
+
+MIT; see [LICENSE](LICENSE).

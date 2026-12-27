@@ -1,0 +1,3 @@
+Fictional example only.
+Maintained Jira boards and weekly Excel status reports.
+Tracked risks and issues for two project teams.
